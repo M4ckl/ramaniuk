@@ -180,8 +180,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
+    // SCROLL PROGRESS — thin line at the top of the page
+    const root = document.documentElement;
+    function updateProgress() {
+        const max = root.scrollHeight - window.innerHeight;
+        root.style.setProperty('--p', max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+    }
+
+
+    // EXPERIENCE — the line draws down and the dots light up as you read
+    const timeline = document.getElementById('timeline');
+    const stops = timeline ? Array.from(timeline.querySelectorAll('.timeline-item')) : [];
+
+    function updateTimeline() {
+        if (!timeline) return;
+        const box = timeline.getBoundingClientRect();
+        const anchor = window.innerHeight * 0.6;
+        const progress = reduced ? 1 : clamp((anchor - box.top) / box.height, 0, 1);
+        timeline.style.setProperty('--line', progress.toFixed(4));
+        stops.forEach(item => {
+            const top = item.getBoundingClientRect().top;
+            item.classList.toggle('is-lit', reduced || top < anchor);
+        });
+    }
+
+
     // ONE LOOP
     function frame() {
+        updateProgress();
+        updateTimeline();
         updateParallax();
         updateWords();
         updateSphere();
